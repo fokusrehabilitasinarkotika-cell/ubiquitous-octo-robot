@@ -1,0 +1,831 @@
+Berikut adalah file HTML yang menampilkan semua 120 Surat Perjanjian Kerjasama (SPK) untuk setiap klien berdasarkan data Excel yang diberikan. Halaman ini menggunakan JavaScript untuk merender setiap SPK secara dinamis dari array data, sehingga mudah dikelola dan dicetak. Setiap SPK dimulai di halaman baru (dengan page-break), cocok untuk dicetak atau disimpan sebagai PDF.
+
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kumpulan SPK Rehabilitasi - FOKUS RNI (120 Klien)</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .spk-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .spk-page {
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 40px 50px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            page-break-after: always; /* setiap SPK di halaman baru saat cetak */
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .logo-placeholder {
+            width: 100px;
+            height: 100px;
+            background-color: #e0e0e0;
+            border: 1px dashed #888;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 14px;
+            text-align: center;
+            border-radius: 6px;
+        }
+        .logo-img {
+            max-width: 100px;
+            max-height: 100px;
+        }
+        .title {
+            text-align: center;
+            flex-grow: 1;
+            margin-left: 20px;
+        }
+        .title h1 {
+            font-size: 22px;
+            margin: 5px 0;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .title h2 {
+            font-size: 18px;
+            margin: 5px 0;
+            font-weight: normal;
+            text-transform: uppercase;
+        }
+        .title hr {
+            width: 70%;
+            border: 1px solid #000;
+            margin: 8px auto;
+        }
+        .content {
+            line-height: 1.5;
+            font-size: 16px;
+            text-align: justify;
+        }
+        .pihak {
+            margin: 20px 0 10px 30px;
+        }
+        .pihak p {
+            margin: 5px 0;
+        }
+        .pasal {
+            margin: 25px 0 10px;
+        }
+        .pasal h3 {
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 10px;
+        }
+        .pasal ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+        .pasal li {
+            margin-bottom: 8px;
+        }
+        .pasal li:before {
+            content: "•";
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .ayat {
+            margin-left: 20px;
+        }
+        .nomor-ayat {
+            font-weight: bold;
+        }
+        .tanda-tangan {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .tanda-tangan div {
+            text-align: center;
+            width: 200px;
+        }
+        .tanda-tangan .pihak-kiri {
+            text-align: left;
+        }
+        .tanda-tangan .pihak-kanan {
+            text-align: right;
+        }
+        .garis-tangan {
+            margin-top: 60px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #000;
+            width: 200px;
+        }
+        .footer-note {
+            margin-top: 30px;
+            font-size: 14px;
+            font-style: italic;
+            text-align: center;
+            color: #555;
+        }
+        .data-table {
+            margin: 15px 0;
+        }
+        .data-table td {
+            padding: 3px 10px;
+            vertical-align: top;
+        }
+        .data-table td:first-child {
+            width: 150px;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .spk-container { max-width: 100%; }
+            .spk-page { box-shadow: none; margin: 0; padding: 1.5cm; page-break-after: always; }
+            .logo-placeholder { border: 1px solid #aaa; }
+        }
+    </style>
+</head>
+<body>
+    <div class="spk-container" id="spkContainer"></div>
+
+    <script>
+        // Data semua klien (berdasarkan file Excel, 120 entri)
+        // Format: nama, nik, tempatLahir, tglLahir, pekerjaan, alamat, namaOrtu, pekerjaanOrtu, tglMasuk
+        const clients = [
+            // No 1
+            { no:1, nama:"Suaibah", nik:"1274036911960003", tempatLahir:"Tanjung Balai", tglLahir:"1999-10-16", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Sei Dermawan LK II, Kel. Pasar Batu, Kec. Sei Tualang, Kota Tanjung Balai, Sumatera Utara", 
+              namaOrtu:"SUTRISNO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-07" },
+            // No 2
+            { no:2, nama:"Fauzi Nur", nik:"1219041608010007", tempatLahir:"Batu Bara", tglLahir:"2007-09-30", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun VIII Bunga Seroja, Kel. Titi Merah, Kec. Lima Puluh, Kab. Batu Bara, Sumatera Utara", 
+              namaOrtu:"WAGIMAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-08" },
+            // No 3
+            { no:3, nama:"Dendy Wijaksan Efendi", nik:"127109150990005", tempatLahir:"Medan", tglLahir:"1994-08-07", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Persamaan No 8, Kel. Siti Rejo, Kec. Medan Amplas, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SUTIKNO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-11" },
+            // No 4
+            { no:4, nama:"Azhari Silaen", nik:"1271041107070000", tempatLahir:"KOTA MEDAN", tglLahir:"2017-01-01", pekerjaan:"Tidak Bekerja", 
+              alamat:"Com Barakuda Blok LL No 4 LK 16, Kel. Tanjung Mulia Hilir, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"PAINO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-12" },
+            // No 5
+            { no:5, nama:"Irwan Darmawan", nik:"1271111210580000", tempatLahir:"DELI SERDANG", tglLahir:"1958-12-01", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Perjuangan Gg. Buntu Pasar XII, Desa Marindal II, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"PANTRA SIMANUNGKALIT", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-15" },
+            // No 6
+            { no:6, nama:"Lisa", nik:"1271192707870000", tempatLahir:"DELI SERDANG", tglLahir:"1982-07-21", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Abri No. 08, Desa Hulu, Kec. Pancur Batu, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"RELA GINTING", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-18" },
+            // No 7
+            { no:7, nama:"Fadhilla Firman", nik:"1207260603040010", tempatLahir:"KOTA MEDAN", tglLahir:"1978-01-31", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Jermal 5 Nomor 41, Kel. Jermal, Kec. Medan Denai, Kota Medan, Sumatera Utara", 
+              namaOrtu:"PARNO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-21" },
+            // No 8
+            { no:8, nama:"Tengku M Iqbal Syaputra", nik:"1271201206040005", tempatLahir:"DELI SERDANG", tglLahir:"1977-12-27", pekerjaan:"Tidak Bekerja", 
+              alamat:"Namorambe, Kec. Namorambe, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"ILHAM TARMIZI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-21" },
+            // No 9
+            { no:9, nama:"Rocky Gunawan", nik:"1206120811990002", tempatLahir:"KOTA BINJAI", tglLahir:"1987-07-30", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Askela Barak Rinjani No. 80 LK IX, Kel. Pahlawan, Kec. Binjai Utara, Kota Binjai, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD ADLIN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-29" },
+            // No 10
+            { no:10, nama:"M. Habib", nik:"1271052110980005", tempatLahir:"KABUPATEN LANGKAT", tglLahir:"2001-10-11", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl.Musyawarah Pekan Tanjung Pura, Kel. Tanjung Pura, Kec. Tanjung Pura, Kab. Langkat, Sumatera Utara", 
+              namaOrtu:"ALAMIN SIMANJUNTAK", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-31" },
+            // No 11
+            { no:11, nama:"Timo Tius Ginting", nik:"1207260401770010", tempatLahir:"KOTA MEDAN", tglLahir:"2004-06-06", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Platina IV Gg. Harapan, Kel. Titi Papan, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MAMAN ABDURAHMAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-07" },
+            // No 12
+            { no:12, nama:"Safni", nik:"1271170503900000", tempatLahir:"KOTA MEDAN", tglLahir:"2001-12-29", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. B. Katamso Gg. Nasional No. 19, Kel. Medan Maimun, Kec. Medan Maimun, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MIFTA ALFARIZ", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-08" },
+            // No 13
+            { no:13, nama:"Jhon Martinus Sitepu", nik:"1207241206960000", tempatLahir:"DELI SERDANG", tglLahir:"1997-04-18", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Marendal Komp. Gading Vista 2 No. 51, Kel. Patumbak II, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"WISNU ALFARIZI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-08" },
+            // No 14
+            { no:14, nama:"Juanda", nik:"1219032103960002", tempatLahir:"DELI SERDANG", tglLahir:"2025-10-19", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XIII Jl. Mesjid perum citra graha No. 2, Kel. Percut Sei Tuan, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"JUNAIDI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-11" },
+            // No 15
+            { no:15, nama:"Heri Irawan", nik:"1205082808790005", tempatLahir:"DELI SERDANG", tglLahir:"1999-12-26", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XVI, Kel. Percut Sei Tuan, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"GUNTUR AZHARI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-14" },
+            // No 16
+            { no:16, nama:"Tama Raymonagia Purba", nik:"12712125100900001", tempatLahir:"DELI SERDANG", tglLahir:"1991-06-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"LK VI Gg Kebun Sayur, Kel. Deli Tua, Kec. Deli Tua, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"AZHAR SITEPU", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-15" },
+            // No 17
+            { no:17, nama:"Abdullah Umar", nik:"1271140205730002", tempatLahir:"DELI SERDANG", tglLahir:"1998-12-11", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun VII Sukamaju Asri Blok A, Desa Sukamaju, Kec. Sunggal, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"ALIANG", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-20" },
+            // No 18
+            { no:18, nama:"Firman Fadhila Rambe", nik:"1271020303880000", tempatLahir:"CIREBON", tglLahir:"2000-03-25", pekerjaan:"Tidak Bekerja", 
+              alamat:"Gg. Angwar, Kel. Pasindangan, Kec. Gunung Jati, Kab. Cirebon, Sumatera Utara", 
+              namaOrtu:"BAMBANG HERMANTO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-24" },
+            // No 19
+            { no:19, nama:"Steven Rao", nik:"1271140812050005", tempatLahir:"SAMOSIR", tglLahir:"1990-10-28", pekerjaan:"Tidak Bekerja", 
+              alamat:"Desa Simanabun, Kec. Sildu Kahean, Kab. Samosir, Sumatera Utara", 
+              namaOrtu:"AKBAR JAYA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-26" },
+            // No 20
+            { no:20, nama:"Ukurta Sitepu", nik:"1212010204940000", tempatLahir:"DELI SERDANG", tglLahir:"2002-08-27", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun 1, Kel. Percut Sei Tuan, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"ANAN TARIZKA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-27" },
+            // No 21
+            { no:21, nama:"Jefri", nik:"1222042302860000", tempatLahir:"DELI SERDANG", tglLahir:"1998-09-04", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pantai Rambung Cakra 3Gg, Sri Krisna Dusun XI, Desa Marindal 1, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"RIZKI AULIA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-01" },
+            // No 22
+            { no:22, nama:"Ayyub Simanjuntak", nik:"1271060801980001", tempatLahir:"Deli Serdang", tglLahir:"2003-09-09", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Platina 1 No 77A LK IX, Kel. Titi Papan, Kec. Medan Deli, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"PAISAL HAMDI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-05" },
+            // No 23
+            { no:23, nama:"Efrata Ginting", nik:"1271172305800000", tempatLahir:"KOTA MEDAN", tglLahir:"1993-09-09", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pelita IV GG Porse A No 26, Kel. Sidorame Barat II, Kec. Medan Perjuangan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"RIKI SYAHPUTRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-06" },
+            // No 24
+            { no:24, nama:"Kharis Murdana Batubara", nik:"1271152012010000", tempatLahir:"LABUHAN BATU", tglLahir:"1993-02-16", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun Aek Batu Utara, Kel. Aekbatu, Kec. Torgamba, Kab. Labuhan Batu, Sumatera Utara", 
+              namaOrtu:"ALIANG", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-10" },
+            // No 25
+            { no:25, nama:"Ari Setiawan", nik:"1210082403930000", tempatLahir:"KOTA MEDAN", tglLahir:"1996-06-15", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pria Laut I LK I, Kel. Lalang, Kec. Medan Sunggal, Kota Medan, Sumatera Utara", 
+              namaOrtu:"ABDUL ROJAK", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-13" },
+            // No 26
+            { no:26, nama:"Azlan", nik:"1207246904000000", tempatLahir:"KOTA MEDAN", tglLahir:"1986-12-18", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pria Laut I LK I, Kel. Lalang, Kec. Medan Sunggal, Kota Medan, Sumatera Utara", 
+              namaOrtu:"PARDAMEAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-14" },
+            // No 27
+            { no:27, nama:"Ahmad Siddiq", nik:"1271064708870000", tempatLahir:"DELI SERDANG", tglLahir:"1979-01-12", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl.Dusun II G Besi PAT-II, Desa Patumbak II, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"KIKI FAREL", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-19" },
+            // No 28
+            { no:28, nama:"Roy Pranata Situmorang", nik:"1207262707990021", tempatLahir:"Deli Serdang", tglLahir:"1995-03-13", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XII Melati, Kel. Bandar Khalipah, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"RIZQI HIMMAWAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-25" },
+            // No 29
+            { no:29, nama:"Amri Witular", nik:"1207262905010010", tempatLahir:"KOTA MEDAN", tglLahir:"1988-04-23", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XV Suka Mulia, Desa Pematang Johar, Kec. Labuhan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"FADLAN ZUHRI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-26" },
+            // No 30
+            { no:30, nama:"Nur Asiah Nasution", nik:"1173024211820000", tempatLahir:"KOTA MEDAN", tglLahir:"1991-07-14", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Let, Umar Baki Lk. II, Desa Limau Sundai, Kec. Binjai Barat, Kota Medan, Sumatera Utara", 
+              namaOrtu:"ALDI RIZA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-04" },
+            // No 31
+            { no:31, nama:"Ezrat Willy Gulo", nik:"1208270107950007", tempatLahir:"Medan", tglLahir:"2005-10-16", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pertiwi Ujung Gg Ci Sari, Kel. Bantan, Kec. Medan Tembung, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SUTRISNO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-14" },
+            // No 32
+            { no:32, nama:"Roni Syahputra", nik:"1271060709020000", tempatLahir:"KOTA MEDAN", tglLahir:"2001-06-05", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl Pelita VI No. 46, Kel. Perjuangan, Kec. Medan Perjuangan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SUNARSO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-17" },
+            // No 33
+            { no:33, nama:"Arjun Simbolon", nik:"1271061808450000", tempatLahir:"Simalungun", tglLahir:"1976-04-14", pekerjaan:"Tidak Bekerja", 
+              alamat:"Lingkungan III, Kel. Ujung Padang, Kec. Ujung Padang, Kab. Simalungun, Sumatera Utara", 
+              namaOrtu:"SUBAGIO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-17" },
+            // No 34
+            { no:34, nama:"Bembeng", nik:"1207216312980000", tempatLahir:"KOTA MEDAN", tglLahir:"1996-10-28", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. M. Taufik Gg. Kinantan No. 4-A, Kel. Perjuangan, Kec. Medan Perjuangan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"HENDRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-17" },
+            // No 35
+            { no:35, nama:"Lombok", nik:"1207052605060000", tempatLahir:"SAMOSIR", tglLahir:"1982-08-10", pekerjaan:"Tidak Bekerja", 
+              alamat:"Desa Tanjung Bunga, Kec. Pengururan, Kab. Samosir, Sumatera Utara", 
+              namaOrtu:"AKHMAD SUNARJO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-17" },
+            // No 36
+            { no:36, nama:"Sastra Herdian", nik:"1207272405940002", tempatLahir:"Deli Serdang", tglLahir:"1998-07-01", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Sedar Dusun V, Kel. Tumpan Nibung, Kec. Beringin, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"SONA RAYADA DUHA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-18" },
+            // No 37
+            { no:37, nama:"Tanta Rezika Putra", nik:"1271010306820000", tempatLahir:"KOTA MEDAN", tglLahir:"1987-11-05", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Setia Raya, Perumahan Stella Residence Blok 66.02, Kel. Aekbatu, Kec. Medan Kota, Kota Medan, Sumatera Utara", 
+              namaOrtu:"AHMAD FIRGUS HILARI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-20" },
+            // No 38
+            { no:38, nama:"Muhammad Arifin Siddiq", nik:"1271100504040000", tempatLahir:"TAPANULI SELATAN", tglLahir:"1987-10-01", pekerjaan:"Tidak Bekerja", 
+              alamat:"Wek III Batang Toru, Kel. Kp.Lalang, Kec. Medan Sunggal, Kab. Tapanuli Selatan, Sumatera Utara", 
+              namaOrtu:"FRENGKI HARYONO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-30" },
+            // No 39
+            { no:39, nama:"Junaidi Sitorus", nik:"1271011806990000", tempatLahir:"KOTA MEDAN", tglLahir:"2000-12-12", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. M. Nawi Harahap Prum. Royal Seksama No A3, Kel. Kp.Lalang, Kec. Medan Sunggal, Kota Medan, Sumatera Utara", 
+              namaOrtu:"GALUH ZAHRA PELITA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-05-02" },
+            // No 40
+            { no:40, nama:"Juandi Sinabariba", nik:"1217081206900002", tempatLahir:"Samosir", tglLahir:"1991-07-09", pekerjaan:"Tidak Bekerja", 
+              alamat:"Lumban Suhi, Kel. Suhi Dolok, Kec. Pangururan, Kab. Samosir, Sumatera Utara", 
+              namaOrtu:"DANU DARMAWAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-05-06" },
+            // No 41
+            { no:41, nama:"Nafia Suryadinale", nik:"1271141611930000", tempatLahir:"MEDAN AMPLAS", tglLahir:"2003-11-13", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. M. Nawi Harahap Prum. Royal Seksama No A3, Kel. Patumbak II, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"HENDRI KURNIAWAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-08-05" },
+            // No 42
+            { no:42, nama:"Melina", nik:"1271182810000000", tempatLahir:"KOTA MEDAN", tglLahir:"2007-04-26", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Stasiun, Kel. Pematang Johar, Kec. Sunggal, Kota Medan, Sumatera Utara", 
+              namaOrtu:"AKHMAD KHADAFI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-08-05" },
+            // No 43
+            { no:43, nama:"Ardiansyah Daulay", nik:"1271093011870000", tempatLahir:"Deli Serdang", tglLahir:"1987-11-08", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Selamat Gg Keluarga No 174, Kel. Siti Rejo III, Kec. Medan Amplas, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"KRISNA TRI YAHYA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-10-05" },
+            // No 44
+            { no:44, nama:"Lili Suryanti", nik:"1271205708930000", tempatLahir:"KOTA MEDAN", tglLahir:"2005-03-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. B. Katamso Gg. Nasional No. 19, Kel. Medan Maimun, Kec. Medan Maimun, Kota Medan, Sumatera Utara", 
+              namaOrtu:"M.FAHMI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-11-05" },
+            // No 45
+            { no:45, nama:"Amalia", nik:"1205040204860000", tempatLahir:"DELI SERDANG", tglLahir:"1992-08-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Marendal Komp. Gading Vista 2 No. 51, Kel. Patumbak II, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD FEBRIANSYAH", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"13-05-2025" },
+            // No 46
+            { no:46, nama:"Asberi Barta Barus", nik:"1271110511890000", tempatLahir:"DELI SERDANG", tglLahir:"2008-10-10", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XIII Jl. Mesjid perum citra graha No. 2, Kel. Percut Sei Tuan, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"REZA WIBOWO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"15-05-2025" },
+            // No 47
+            { no:47, nama:"Wilda Yanti", nik:"1207235307960000", tempatLahir:"DELI SERDANG", tglLahir:"1969-07-07", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XVI, Kel. Percut Sei Tuan, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"NIZAR HANIF", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"17-05-2025" },
+            // No 48
+            { no:48, nama:"Susanto", nik:"1271212303950000", tempatLahir:"DELI SERDANG", tglLahir:"2001-01-10", pekerjaan:"Tidak Bekerja", 
+              alamat:"LK VI Gg Kebun Sayur, Kel. Deli Tua, Kec. Deli Tua, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"M.KARIM", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"20-05-2025" },
+            // No 49
+            { no:49, nama:"Aidil Pandapotan", nik:"1207272401000000", tempatLahir:"KOTA MEDAN", tglLahir:"2003-01-18", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Suasa Raya, Kel. Mabar Hilir, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD YUSRIL", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"21-05-2025" },
+            // No 50
+            { no:50, nama:"Despin Brahmana Sembiring", nik:"1271180606950000", tempatLahir:"KOTA MEDAN", tglLahir:"1995-05-30", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Yos Sudarso No. 215 Lk. V, Kel. Cengkeh Turi, Kec. Binjai Utara, Kota Medan, Sumatera Utara", 
+              namaOrtu:"DANI HERLAMBANG", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"23-05-2025" },
+            // No 51
+            { no:51, nama:"Gani Alfaribi", nik:"1219032612930000", tempatLahir:"ASAHAN", tglLahir:"1986-07-06", pekerjaan:"Tidak Bekerja", 
+              alamat:"Lk. IV, Desa Bunut Barat, Kec. Kota Kisaran Barat, Kab. Asahan, Sumatera Utara", 
+              namaOrtu:"M.NAUFAL NUGRAHA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"23-05-2025" },
+            // No 52
+            { no:52, nama:"Harianta Immanuel Sembiring", nik:"1207020411990000", tempatLahir:"KOTA MEDAN", tglLahir:"1966-11-18", pekerjaan:"Tidak Bekerja", 
+              alamat:"Gg, Rahmat No 15-f LK. II, Kel. Titi Kuning, Kec. Medan Johor, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SONA RAYADA DUHA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"27-05-2025" },
+            // No 53
+            { no:53, nama:"Asberi Barta Barus", nik:"1207022912030000", tempatLahir:"KOTA MEDAN", tglLahir:"1986-10-19", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Seser LKI Medan, Kel. Amplas, Kec. Medan Amplas, Kota Medan, Sumatera Utara", 
+              namaOrtu:"NGTARIGAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"27-05-2025" },
+            // No 54
+            { no:54, nama:"Nazaruddin", nik:"1207052808930000", tempatLahir:"KOTA MEDAN", tglLahir:"1989-03-10", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Kampung Aur No. 22B, Kel. Aur, Kec. Medan Maimun, Kota Medan, Sumatera Utara", 
+              namaOrtu:"M.ADLIN SUHARJA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"28-05-2025" },
+            // No 55
+            { no:55, nama:"Tuti Sri Melani", nik:"1271102803870000", tempatLahir:"KOTA MEDAN", tglLahir:"2003-08-02", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Boxit Lk 1, Desa Kota Bangun, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"HAIKAL AKBAR", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"28-05-2025" },
+            // No 56
+            { no:56, nama:"Aditya Meiriza", nik:"1271042801820000", tempatLahir:"KOTA MEDAN", tglLahir:"2004-05-04", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Jamin Ginting, LKI, Desa Simpang Selayang, Kec. Medan Tuntungan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"HAIDAR ALI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"30-05-2025" },
+            // No 57
+            { no:57, nama:"Sugeng Anda", nik:"1271081403800000", tempatLahir:"DELI SERDANG", tglLahir:"2000-11-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun 1 Desa Talun Kenas, Kec. STM Hilir, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"M.FATIR", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"31-05-2025" },
+            // No 58
+            { no:58, nama:"Robert Bongsodaud Silitonga", nik:"1272031705820000", tempatLahir:"DELI SERDANG", tglLahir:"2001-10-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Kemuning Dusun XIII, Desa Sampali, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD ALI JAKSA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-06" },
+            // No 59
+            { no:59, nama:"M. Rezky Fauzan", nik:"1271171510030000", tempatLahir:"KOTA MEDAN", tglLahir:"1979-06-07", pekerjaan:"Tidak Bekerja", 
+              alamat:"JL. M. Nawi Harahap GG. Suka, Kel. Sei.Sikambing, Kec. Medan Area, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SUTOYO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-08-06" },
+            // No 60
+            { no:60, nama:"Afgan", nik:"3519111204900000", tempatLahir:"KOTA MEDAN", tglLahir:"1972-10-05", pekerjaan:"Tidak Bekerja", 
+              alamat:"JL. Merak No 39A, Desa Sei Sikambing B, Kec. Medan Sunggal, Kota Medan, Sumatera Utara", 
+              namaOrtu:"YUSUF AINUL YAQIN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-09-06" },
+            // No 61
+            { no:61, nama:"Mursala Abdullah", nik:"1271212106020000", tempatLahir:"BATU BARA", tglLahir:"1975-10-08", pekerjaan:"Tidak Bekerja", 
+              alamat:"Lk. I Lima Puluh Kota, Kec. Lima Puluh, Kab. Batu Bara, Sumatera Utara", 
+              namaOrtu:"RAHMAT ABDUL SAFAR", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-09-06" },
+            // No 62
+            { no:62, nama:"Agus Salim", nik:"1271130204000000", tempatLahir:"MANDAILING NATAL", tglLahir:"1992-07-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Desa Gunung Tua Tonga, Kec. Penyabungan, Kab. Mandailing Natal, Sumatera Utara", 
+              namaOrtu:"JAYANTO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-11-06" },
+            // No 63
+            { no:63, nama:"Idrus Hakimi", nik:"1271042903950000", tempatLahir:"SIBOLGA", tglLahir:"1987-05-04", pekerjaan:"Tidak Bekerja", 
+              alamat:"JL. Pasar Inpres Dusun. Lingkungan II, Kec. Sibolga Selatan, Kota Sibolga, Sumatera Utara", 
+              namaOrtu:"RENDI SETIAWAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"14-06-2025" },
+            // No 64
+            { no:64, nama:"Raudatul Komaria", nik:"1271081310050000", tempatLahir:"KOTA MEDAN", tglLahir:"2001-06-23", pekerjaan:"Tidak Bekerja", 
+              alamat:"JL. Prajurit Gg Mushola No: 12 Lingkungan XI, Desa Glugur Darat II, Kec. Medan Timur, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD RIVALDI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"18-06-2025" },
+            // No 65
+            { no:65, nama:"Lisa Audenita Br Ginting", nik:"1271093011870000", tempatLahir:"DELI SERDANG", tglLahir:"2019-10-21", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun II Jl. Tani Asli, Kec. Sunggal, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD SAIFUDDIN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"19-06-2025" },
+            // No 66
+            { no:66, nama:"Muhammad Taufan", nik:"1271092204890000", tempatLahir:"DELI SERDANG", tglLahir:"1996-01-30", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun II Timur jl. Tani Asli No:16, Desa Tanjung Gusta, Kec. Sunggal, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD RIFQI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"21-06-2025" },
+            // No 67
+            { no:67, nama:"Azis Iqbal", nik:"1271145404900000", tempatLahir:"DELI SERDANG", tglLahir:"1998-06-06", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Suka Bumi Lama Gg. II Dsn I, Desa Puji Mulyo, Kec. Sunggal, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"RIZKI ANANDA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"30-06-2025" },
+            // No 68
+            { no:68, nama:"Sugianto", nik:"1207230208940000", tempatLahir:"KABUPATEN DELI SERDANG", tglLahir:"2005-08-08", pekerjaan:"Tidak Bekerja", 
+              alamat:"JL. Penampungan I GG. Buntu LK.IX No.63, Kel. Mabar Hilir, Kec. Namorambe, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"UMUM SURBAKTI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"23-06-2025" },
+            // No 69
+            { no:69, nama:"Sri Wahyu Ningsih", nik:"1271011901900000", tempatLahir:"KOTA MEDAN", tglLahir:"1987-08-07", pekerjaan:"Tidak Bekerja", 
+              alamat:"Pasar IV Lingkungan V, Kel. Mabar Hilir, Kec. Medan Timur, Kota Medan, Sumatera Utara", 
+              namaOrtu:"RIKO AKBAR SAPUTRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"23-06-2025" },
+            // No 70
+            { no:70, nama:"Afdal Fikri Haikal", nik:"1276044808890000", tempatLahir:"DELI SERDANG", tglLahir:"2004-12-06", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun IV, Desa Marindal II, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD RIZA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"17-07-2025" },
+            // No 71
+            { no:71, nama:"Jakub Sembiring Brahmana", nik:"1207062802850000", tempatLahir:"KABUPATEN KARO", tglLahir:"2006-10-06", pekerjaan:"Tidak Bekerja", 
+              alamat:"Desa Payung, Kec. Payung, Kab. Karo, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD AFRIZAL", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"25-06-2025" },
+            // No 72
+            { no:72, nama:"Abdi", nik:"1275056204040000", tempatLahir:"Deli Serdang", tglLahir:"1991-10-01", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun 1, Kel. Timbang Lawan, Kec. Namo Rambe, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"SELAMET SAPUTRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"28-06-2025" },
+            // No 73
+            { no:73, nama:"Ramdhan", nik:"1271100902770000", tempatLahir:"DELI SERDANG", tglLahir:"1980-01-09", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XV Jl. Medan BT. Kuis Gg. Baru, Kel. Sei Rotan, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"SUPRIADI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"30-06-2025" },
+            // No 74
+            { no:74, nama:"Haris Sihombing", nik:"1271010304830001", tempatLahir:"Medan", tglLahir:"2003-08-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Armada No 5/1, Kel. Teladan Barat, Kec. Medan Kota, Kota Medan, Sumatera Utara", 
+              namaOrtu:"RIZQI DARMAWAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-07" },
+            // No 75
+            { no:75, nama:"Diki Ramadhani", nik:"1705063007870000", tempatLahir:"DELI SERDANG", tglLahir:"1995-09-24", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun I, Jl. Medan BT Kuis, Kel. Sei Rotan, Kec. Sei Rotan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"SULAIMAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-08-07" },
+            // No 76
+            { no:76, nama:"Dicky Putra Tarigan", nik:"1271061110010000", tempatLahir:"LANGKAT", tglLahir:"1979-04-10", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Cakara Dusun IV, Desa Hinai Kanan, Kec. Tanjung Pura, Kab. Langkat, Sumatera Utara", 
+              namaOrtu:"ZAINAL MUTTAQIN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-11-07" },
+            // No 77
+            { no:77, nama:"Edison Pakpahan", nik:"1207210606040000", tempatLahir:"LANGKAT", tglLahir:"1986-09-08", pekerjaan:"Tidak Bekerja", 
+              alamat:"Simpang Damar, Desa Sungai Majo, Kec. Kubu Babussalam, Kab. Langkat, Sumatera Utara", 
+              namaOrtu:"BIMA RAMADHAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"26/07/2025" },
+            // No 78
+            { no:78, nama:"Darmawansyah", nik:"1207052912010000", tempatLahir:"KOTA MEDAN", tglLahir:"1996-06-16", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pukat I Gg. Suka No. 2, Kel. Bantan Timur, Kec. Medan Tuntungan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"IMAM SYAFI'I", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"28/07/2025" },
+            // No 79
+            { no:79, nama:"Husain Lubis", nik:"1271044804970000", tempatLahir:"KOTA MEDAN", tglLahir:"2001-10-19", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl.Pelita VI Gg Pertolongan No 3, Kel. Glugur Darat II, Kec. Medan Barat, Kota Medan, Sumatera Utara", 
+              namaOrtu:"FACHRU ROZI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-08" },
+            // No 80
+            { no:80, nama:"Armansyah", nik:"1207284910800000", tempatLahir:"KOTA MEDAN", tglLahir:"1992-10-11", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Prajurit No 42 -B, Desa Glugur Darat II, Kec. Medan Timur, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD HAIDAR", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-08-08" },
+            // No 81
+            { no:81, nama:"Mouzavi Purba", nik:"1275012612990000", tempatLahir:"KOTA MEDAN", tglLahir:"1988-02-04", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. M Nawi HRP No 72-B, Desa Sitirejo III, Kec. Medan Amplas, Kota Medan, Sumatera Utara", 
+              namaOrtu:"RIZKI JULIANTO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-08-08" },
+            // No 82
+            { no:82, nama:"Adi Putra", nik:"1471080911940000", tempatLahir:"KOTA MEDAN", tglLahir:"1996-02-21", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. P Baris Sukawati Muka Lk I, Desa Sunggal, Kec. Medan Sunggal, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD HANAFI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-09-08" },
+            // No 83
+            { no:83, nama:"Rizki Ananda", nik:"1271101201790000", tempatLahir:"DELI SERDANG", tglLahir:"1983-04-09", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Binjai KM. 10 Gg. Damai Dusun VII, Desa Paya Geli, Kec. Sunggal, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"HARIS PRASETYO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-11-08" },
+            // No 84
+            { no:84, nama:"Deni sinaga", nik:"1271181303950000", tempatLahir:"BATU BARA", tglLahir:"1959-06-16", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun VI Bunga Tanjung, Desa Benteng, Kec. Talawi, Kab. Batu Bara, Sumatera Utara", 
+              namaOrtu:"HERU SISWANTO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-12-08" },
+            // No 85
+            { no:85, nama:"Gilang Mahendra Sauti", nik:"1207260411980010", tempatLahir:"Medan", tglLahir:"1983-08-13", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Parkit IX No. 8, Kel. Kenangan, Kec. Percut Sei Tuan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"DIMAS SAPUTRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"13/8/2025" },
+            // No 86
+            { no:86, nama:"Mulia Hamonangan Rambe", nik:"1207284910800000", tempatLahir:"DELI SERDANG", tglLahir:"1997-04-12", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Rotan 8 No 3, Prumnas Simalingkar, Kec. Pancur Batu, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"ADI UMAR SOLEH", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"14-08-2025" },
+            // No 87
+            { no:87, nama:"Ary Prayoga", nik:"1275012612990000", tempatLahir:"DAIRI", tglLahir:"1999-07-10", pekerjaan:"Tidak Bekerja", 
+              alamat:"Desa Laut Tawar, Kec. Tanah Pinem, Kab. Dairi, Sumatera Utara", 
+              namaOrtu:"DIAS SAPUTRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"21-08-2025" },
+            // No 88
+            { no:88, nama:"Amir Setiawan", nik:"1205111706910000", tempatLahir:"DELI SERDANG", tglLahir:"1980-10-18", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun II-A, Desa Klambir Lima Kampung, Kec. Hamparan Perak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"HARRY MUSTOFA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"26-08-2025" },
+            // No 89
+            { no:89, nama:"Hasan Basri", nik:"1102090506710000", tempatLahir:"Aceh Tenggara", tglLahir:"1989-02-15", pekerjaan:"Tidak Bekerja", 
+              alamat:"Desa Kuta Lengat, Kec. Bukit Tusam, Kab. Aceh Tenggara, Aceh", 
+              namaOrtu:"SUHARYONO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"27-08-2025" },
+            // No 90
+            { no:90, nama:"Teza Ardian", nik:"1271152503020000", tempatLahir:"KOTA MEDAN", tglLahir:"1979-11-16", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Mangaan I Lk. XI Gang Mushola, Kel. Mabar, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SUDIONO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-09" },
+            // No 91
+            { no:91, nama:"Aditya Meiriza", nik:"127115281090005", tempatLahir:"KOTA MEDAN", tglLahir:"2001-06-14", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. RPH Lk. XIII, Kel. Mabar Hilir, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SUPARTO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"18-08-2025" },
+            // No 92
+            { no:92, nama:"Dhika Ardian", nik:"1207262708020010", tempatLahir:"KOTA MEDAN", tglLahir:"2000-01-27", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Mangaan II Lr. Budi Lk. XIII, Kel. Mabar, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"HARTONO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-09" },
+            // No 93
+            { no:93, nama:"Muhammad Firman Kurniawan", nik:"1207260409980010", tempatLahir:"KOTA MEDAN", tglLahir:"2005-05-23", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pintu Aih GG. Horas, Kel. Siti Rejo, Kec. Medan Kota, Kota Medan, Sumatera Utara", 
+              namaOrtu:"FARHAT MIRZA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-03-09" },
+            // No 94
+            { no:94, nama:"Rizki Ilhamdi Rusli", nik:"1207222106900000", tempatLahir:"KOTA MEDAN", tglLahir:"1996-12-16", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Kenari VII No. 209, Desa Kenangan, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"SYAIFUL AZIZ", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-09" },
+            // No 95
+            { no:95, nama:"Sri Riwayati", nik:"1271186204720001", tempatLahir:"Medan", tglLahir:"1994-09-10", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pasar III Gg Enggang No 12, Kel. Tegal Rejo, Kec. Medan Perjuangan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD PRAMONO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"20-09-2025" },
+            // No 96
+            { no:96, nama:"Afmin Sibuea", nik:"1271153101780000", tempatLahir:"KOTA MEDAN", tglLahir:"1983-08-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Brigjend Katamso Gg. Perbatasan No. 22, Kel. Kampung Baru, Kec. Medan Maimun, Kota Medan, Sumatera Utara", 
+              namaOrtu:"IKBAL KOTO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"20-09-2025" },
+            // No 97
+            { no:97, nama:"Fadhil Marfoken", nik:"1207260409980013", tempatLahir:"Deli Serdang", tglLahir:"1967-11-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Dusun XVI, Kel. Percut, Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"RENDI HAMDANI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"" }, // tanggal masuk kosong
+            // No 98
+            { no:98, nama:"Sudi Menanti", nik:"1207022107820000", tempatLahir:"KOTA MEDAN", tglLahir:"1995-10-09", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Sakti Lubis Gg. Stasiun No. 10, Kel. Kampung Baru, Kec. Medan Maimun, Kota Medan, Sumatera Utara", 
+              namaOrtu:"HAMDANI SYAHPUTRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-06-10" },
+            // No 99
+            { no:99, nama:"Muhammad Alvin Zein Lubis", nik:"1207213103980002", tempatLahir:"Deli Serdang", tglLahir:"2007-07-11", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pertahanan Gg Rintis Dusun V, Kel. Patumbak Kambung, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"FADIL SYAHPUTRA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-11-10" },
+            // No 100
+            { no:100, nama:"Jimmy Kristian Hamonangan", nik:"1207260405870003", tempatLahir:"Bekasi", tglLahir:"1980-05-21", pekerjaan:"Tidak Bekerja", 
+              alamat:"Perum Bekasi Permai Blok AD, Kel. Bekasi Jaya, Kec. Bekasi Timur, Kota Bekasi, Jawa Barat", 
+              namaOrtu:"RAZALI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"19-10-2025" },
+            // No 101
+            { no:101, nama:"Sopyan Bahri", nik:"12230221069490001", tempatLahir:"Labuhan Batu Utara", tglLahir:"1987-07-27", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Puskesmas No 272, Kel. Tanjung Leidong, Kec. Kualuh Leidong, Kab. Labuhan Batu Utara, Sumatera Utara", 
+              namaOrtu:"ALI SYAHBANA", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"27/10/2025" },
+            // No 102
+            { no:102, nama:"Sri Riwayati", nik:"1271186204720000", tempatLahir:"Medan", tglLahir:"2004-03-06", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pasar III Gg Enggang No 12, Kel. Tegal Rejo, Kec. Medan Perjuangan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"KAMARUDDIN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"20/09/2025" },
+            // No 103
+            { no:103, nama:"Budi Syahputra", nik:"1207052912010000", tempatLahir:"DELI SERDANG", tglLahir:"1977-01-04", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Perjuangan Gg. Buntu Pasar XII, Desa Marindal II, Kec. Patumbak, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"SUDIRMAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"29-09-2025" },
+            // No 104
+            { no:104, nama:"Imanurdin Nasution", nik:"1271044804970000", tempatLahir:"DELI SERDANG", tglLahir:"1990-03-05", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Abri No. 08, Desa Hulu, Kec. Pancur Batu, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"RAMLAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"29-09-2025" },
+            // No 105
+            { no:105, nama:"Indra Syahputra", nik:"1207284910800000", tempatLahir:"KOTA MEDAN", tglLahir:"2000-08-29", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Jermal 5 Nomor 41, Kel. Jermal, Kec. Medan Denai, Kota Medan, Sumatera Utara", 
+              namaOrtu:"WAGIMIN R", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"29-09-2025" },
+            // No 106
+            { no:106, nama:"Reza Pasaribu", nik:"1275012612990000", tempatLahir:"DELI SERDANG", tglLahir:"1994-04-02", pekerjaan:"Tidak Bekerja", 
+              alamat:"Namorambe, Kec. Namorambe, Kab. Deli Serdang, Sumatera Utara", 
+              namaOrtu:"SURIP", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-07-10" },
+            // No 107
+            { no:107, nama:"Yudistira Pane", nik:"1205111706910000", tempatLahir:"KOTA BINJAI", tglLahir:"1988-03-03", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Askela Barak Rinjani No. 80 LK IX, Kel. Pahlawan, Kec. Binjai Utara, Kota Binjai, Sumatera Utara", 
+              namaOrtu:"SUKARDI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-10" },
+            // No 108
+            { no:108, nama:"Rifki Alfian", nik:"1271061112980000", tempatLahir:"KABUPATEN LANGKAT", tglLahir:"1973-12-06", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl.Musyawarah Pekan Tanjung Pura, Kel. Tanjung Pura, Kec. Tanjung Pura, Kab. Langkat, Sumatera Utara", 
+              namaOrtu:"SUPARDI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-10" },
+            // No 109
+            { no:109, nama:"Simon Ginting", nik:"1271152503020000", tempatLahir:"Karo", tglLahir:"1988-03-03", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. N.Meriam Ginting No. 178, Kel. Gung Negeri, Kec. Kaban Jahe, Kab. Karo, Sumatera Utara", 
+              namaOrtu:"SUPRIADI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"16/10/2025" },
+            // No 110
+            { no:110, nama:"Harfi Raka", nik:"127115281090005", tempatLahir:"KOTA MEDAN", tglLahir:"1980-05-23", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Rawa Gg. Mulajadi, Desa Tegal S. Mandala III, Kec. Medan Denai, Kota Medan, Sumatera Utara", 
+              namaOrtu:"SUGONDO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-10" },
+            // No 111
+            { no:111, nama:"Suhendrik", nik:"1207262708020010", tempatLahir:"KOTA MEDAN", tglLahir:"2001-12-20", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Pinang Baris Gg. Ribut, Kel. Kampung Lalang, Kec. Sunggal, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MHD SALEH SIREGAR", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"24-20-2025" }, // invalid date
+            // No 112
+            { no:112, nama:"Arimansyah Rizky Pratama", nik:"1207260409980010", tempatLahir:"Tapanuli Tengah", tglLahir:"1993-03-24", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. K.H Dewantara Bo. 27 F Lingkungan I, Kel. Sibuluan Baru, Kec. Pandan, Kab. Tapanuli Tengah, Sumatera Utara", 
+              namaOrtu:"PARNO", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"29-10-2025" },
+            // No 113
+            { no:113, nama:"Ahmad Sunandar", nik:"1207260301820014", tempatLahir:"Medan", tglLahir:"2000-04-19", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Siyong Wanara Dusun VI, Kel. Percut, Kec. Medan Selayang, Kota Medan, Sumatera Utara", 
+              namaOrtu:"ILHAM TARMIZI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-01-11" },
+            // No 114
+            { no:114, nama:"Dio Satraha", nik:"1205161610990000", tempatLahir:"KOTA MEDAN", tglLahir:"1987-08-17", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Platina IV Gg. Harapan, Kel. Titi Papan, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MUHAMMAD ADLIN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-02-11" },
+            // No 115
+            { no:115, nama:"Imam Samudera", nik:"1102080604060003", tempatLahir:"Aceh Tenggara", tglLahir:"2001-05-29", pekerjaan:"Tidak Bekerja", 
+              alamat:"Lawe Rutung, Kec. Lawe Bulan, Kab. Aceh Tenggara, Aceh", 
+              namaOrtu:"ALAMIN SIMANJUNTAK", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-11" },
+            // No 116
+            { no:116, nama:"Rain Willhem Raja Gukguk", nik:"1271141312070002", tempatLahir:"Medan", tglLahir:"1982-11-12", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Tirtosari KR No. 24, Kel. Bantan, Kec. Medan Tembung, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MAMAN ABDURAHMAN", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-04-11" },
+            // No 117
+            { no:117, nama:"Febrianto Siagian", nik:"1219050402880005", tempatLahir:"Medan", tglLahir:"2000-05-26", pekerjaan:"Tidak Bekerja", 
+              alamat:"Blok XI LK VIII B, Kel. Belawan Sicanang, Kec. Medan Belawan, Kota Medan, Sumatera Utara", 
+              namaOrtu:"MIFTA ALFARIZ", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-06-11" },
+            // No 118
+            { no:118, nama:"Welly", nik:"1271042610950000", tempatLahir:"KOTA MEDAN", tglLahir:"2002-09-07", pekerjaan:"Tidak Bekerja", 
+              alamat:"JALAN MANGGAAN LKXI / 000/00, Kel. Mabar, Kec. Medan Deli, Kota Medan, Sumatera Utara", 
+              namaOrtu:"WISNU ALFARIZI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-08-11" },
+            // No 119
+            { no:119, nama:"Erik Saputra Gurning", nik:"1208011312040003", tempatLahir:"Simalungun", tglLahir:"1945-08-18", pekerjaan:"Tidak Bekerja", 
+              alamat:"Jl. Enau III No 13, Kel. Lestari Indah, Kec. Siantar, Kab. Simalungun, Sumatera Utara", 
+              namaOrtu:"JUNAIDI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"2025-10-11" },
+            // No 120
+            { no:120, nama:"Julian Fransiska", nik:"1271107007870002", tempatLahir:"Medan", tglLahir:"1982-11-12", pekerjaan:"Tidak Bekerja", 
+              alamat:"Perum GrahaKeserna JL. Sembada 16 No 8E, Kel. P.Bulan Selayang II, Kec. Medan Selayang, Kota Medan, Sumatera Utara", 
+              namaOrtu:"GUNTUR AZHARI", pekerjaanOrtu:"WIRASWASTA", tglMasuk:"24/11/2025" },
+        ];
+
+        // Fungsi untuk mengkonversi berbagai format tanggal ke format Indonesia (dd Mmm yyyy)
+        function formatTanggalIndo(tanggalStr) {
+            if (!tanggalStr || tanggalStr.trim() === '') return '_______________';
+            // Bersihkan string
+            let str = tanggalStr.trim();
+            // Coba format ISO '2025-01-07 00:00:00'
+            let matchISO = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (matchISO) {
+                let tahun = matchISO[1];
+                let bulan = matchISO[2];
+                let hari = matchISO[3];
+                let bulanNama = getBulanIndonesia(bulan);
+                return `${parseInt(hari)} ${bulanNama} ${tahun}`;
+            }
+            // Coba format dd-mm-yyyy atau dd/mm/yyyy atau dd/mm/yyyy
+            let matchDMY = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (matchDMY) {
+                let hari = matchDMY[1];
+                let bulan = matchDMY[2];
+                let tahun = matchDMY[3];
+                let bulanNama = getBulanIndonesia(bulan);
+                return `${parseInt(hari)} ${bulanNama} ${tahun}`;
+            }
+            // Coba format dd/mm/yyyy tanpa leading zero
+            let matchDMY2 = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+            if (matchDMY2) {
+                let hari = matchDMY2[1];
+                let bulan = matchDMY2[2];
+                let tahun = matchDMY2[3];
+                let bulanNama = getBulanIndonesia(bulan);
+                return `${parseInt(hari)} ${bulanNama} ${tahun}`;
+            }
+            // Jika tidak cocok, kembalikan string asli
+            return str;
+        }
+
+        function getBulanIndonesia(bln) {
+            const bulanMap = {
+                '01': 'Januari', '1': 'Januari',
+                '02': 'Februari', '2': 'Februari',
+                '03': 'Maret', '3': 'Maret',
+                '04': 'April', '4': 'April',
+                '05': 'Mei', '5': 'Mei',
+                '06': 'Juni', '6': 'Juni',
+                '07': 'Juli', '7': 'Juli',
+                '08': 'Agustus', '8': 'Agustus',
+                '09': 'September', '9': 'September',
+                '10': 'Oktober',
+                '11': 'November',
+                '12': 'Desember'
+            };
+            return bulanMap[bln] || bln;
+        }
+
+        // Fungsi untuk membuat satu SPK
+        function renderSPK(c) {
+            const tglMasukFormatted = formatTanggalIndo(c.tglMasuk);
+            const tglLahirFormatted = formatTanggalIndo(c.tglLahir);
+            // Nomor SPK sederhana
+            const nomorSPK = `SPK.${c.no.toString().padStart(3,'0')}/FOKUS/${tglMasukFormatted.split(' ')[2] || '2025'}`;
+
+            return `
+                <div class="spk-page">
+                    <div class="header">
+                        <div class="logo-placeholder">
+                            [LOGO]<br>FOKUS RNI
+                        </div>
+                        <div class="title">
+                            <h1>PERJANJIAN KERJASAMA PELAYANAN REHABILITASI</h1>
+                            <h2>KETERGANTUNGAN NAPZA RAWAT JALAN DAN RAWAT INAP</h2>
+                            <hr>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <p style="text-align:right;">Nomor: ${nomorSPK}</p>
+                        <p>Yang bertanda tangan dibawah ini :</p>
+
+                        <div class="pihak">
+                            <p><strong>1. Nama :</strong> Mifta Fariz Boli Malakalu, S.H</p>
+                            <p><strong>Jabatan :</strong> Pimpinan FOKUS Rehabilitasi Narkotika Indonesia</p>
+                            <p>Selanjutnya Disebut <strong>PIHAK PERTAMA</strong>.</p>
+                        </div>
+
+                        <div class="pihak">
+                            <p><strong>Nama :</strong> ${c.namaOrtu}</p>
+                            <p><strong>Jenis Kelamin :</strong> -</p>
+                            <p><strong>Alamat :</strong> ${c.alamat}</p>
+                            <p><strong>Hubungan :</strong> Orang Tua / Wali</p>
+                            <p>Selanjutnya Disebut <strong>PIHAK KEDUA</strong> adalah Keluarga Dari</p>
+                        </div>
+
+                        <div class="pihak" style="margin-left:50px;">
+                            <table class="data-table">
+                                <tr><td>Nama</td><td>: ${c.nama}</td></tr>
+                                <tr><td>NIK</td><td>: ${c.nik}</td></tr>
+                                <tr><td>Tempat Tanggal Lahir</td><td>: ${c.tempatLahir}, ${tglLahirFormatted}</td></tr>
+                                <tr><td>Pekerjaan</td><td>: ${c.pekerjaan}</td></tr>
+                                <tr><td>Alamat</td><td>: ${c.alamat}</td></tr>
+                                <tr><td>Hubungan</td><td>: Anak</td></tr>
+                            </table>
+                        </div>
+
+                        <p>Pada hari ini, <strong>${tglMasukFormatted}</strong>, kedua belah pihak telah sepakat mengadakan Perjanjian Kerjasama dengan syarat dan ketentuan sebagai berikut:</p>
+
+                        <div class="pasal">
+                            <h3>Pasal 1</h3>
+                            <p><strong>RUANG LINGKUP KERJASAMA</strong></p>
+                            <ul>
+                                <li>PIHAK KEDUA menyetujui PIHAK PERTAMA melakukan Rehabilitasi Pemulihan Ketergantungan Penyalahgunaan Narkoba terhadap Keluarga PIHAK KEDUA di Lembaga FOKUS Rehabilitasi Narkotika Indonesia.</li>
+                                <li>PIHAK KEDUA menyetujui PIHAK PERTAMA untuk merujuk Pemulihan Keluarga PIHAK KEDUA ke Rumah Sakit lain ataupun ke Rehabilitasi Lain apabila hal tersebut dipandang perlu dan sesuai dengan Kebutuhan Program Pemulihan yang disebabkan oleh keterbatasan fasilitas yang dimiliki PIHAK PERTAMA Tanpa Meminta Persetujuan dari PIHAK KEDUA.</li>
+                                <li>Biaya perawatan selama Keluarga PIHAK KEDUA mendapatkan pelayanan Program Rehabilitasi NAPZA oleh PIHAK PERTAMA menjadi tanggung jawab PIHAK KEDUA.</li>
+                            </ul>
+                        </div>
+
+                        <div class="pasal">
+                            <h3>Pasal 2</h3>
+                            <p><strong>PENGERTIAN</strong></p>
+                            <p>Dalam Perjanjian Kerjasama ini yang dimaksud dengan :</p>
+                            <ol style="list-style-type: lower-alpha; padding-left: 30px;">
+                                <li><strong>Pelayanan Rehabilitasi Pemulihan Ketergantungan Penyalahgunaan Narkoba</strong> adalah : Pelayanan Rehabilitasi yang diberikan oleh PIHAK PERTAMA kepada Keluarga PIHAK KEDUA yang memerlukan perawatan :
+                                    <ul style="list-style-type: disc; margin-left: 20px;">
+                                        <li>Rawat Inap Dengan Pelayanan Spiritual</li>
+                                        <li>Rawat Inap Dengan Pelayanan Konselor / Psikolog</li>
+                                        <li>Rawat Inap Dengan Pelayanan Terapi Community (Terapi berbasis Komunitas)</li>
+                                        <li>Rawat Jalan Dengan Pelayanan <em>Health Care</em> (Rumah Damping apabila klien bekerja di luar)</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Keluarga PIHAK KEDUA</strong> adalah orang yang terdaftar sebagai peserta Pemulihan di Fasilitas PIHAK PERTAMA selama waktu yang telah ditentukan dan biayanya ditanggung PIHAK KEDUA sesuai dengan yang telah disetujui oleh PIHAK KEDUA dan PIHAK PERTAMA.</li>
+                            </ol>
+                        </div>
+
+                        <div class="pasal">
+                            <h3>Pasal 3</h3>
+                            <p><strong>LAIN-LAIN</strong></p>
+                            <p>Hal-hal yang belum diatur dalam Perjanjian Kerjasama ini akan diatur kemudian atas dasar kesepakatan kedua belah pihak.</p>
+                        </div>
+
+                        <p>Demikian Perjanjian Kerjasama ini dibuat dengan sebenarnya dan ditandatangani oleh kedua belah pihak dalam rangkap dua, masing-masing mempunyai kekuatan hukum yang sama.</p>
+
+                        <p style="text-align:right; margin-top:30px;">Medan, ${tglMasukFormatted}</p>
+
+                        <div class="tanda-tangan">
+                            <div>
+                                <p><strong>PIHAK PERTAMA,</strong></p>
+                                <p>FOKUS Rehabilitasi Narkotika Indonesia</p>
+                                <div class="garis-tangan"></div>
+                                <p><strong>(Mifta Fariz Boli Malakalu, S.H)</strong></p>
+                                <p>Pimpinan</p>
+                            </div>
+                            <div>
+                                <p><strong>PIHAK KEDUA,</strong></p>
+                                <p>&nbsp;</p>
+                                <div class="garis-tangan"></div>
+                                <p><strong>(${c.namaOrtu})</strong></p>
+                                <p>&nbsp;</p>
+                            </div>
+                        </div>
+
+                        <div class="footer-note">
+                            * Dokumen ini sah dan mengikat secara hukum.
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render semua SPK
+        const container = document.getElementById('spkContainer');
+        clients.forEach(c => {
+            container.innerHTML += renderSPK(c);
+        });
+    </script>
+</body>
+</html>
+```
+
+Cara menggunakan:
+
+1. Simpan file HTML ini di komputer.
+2. Ganti logo dengan mengedit bagian [LOGO] pada setiap header (atau gunakan kode JavaScript untuk mengganti secara dinamis). Jika ingin logo yang sama untuk semua, Anda bisa mengganti teks tersebut dengan tag <img> yang sesuai.
+3. Cetak atau simpan sebagai PDF dengan menggunakan fitur print browser (pilih "Save as PDF").
+
+File ini sudah mencakup 120 SPK yang masing-masing dimulai di halaman baru saat dicetak. Data diambil langsung dari file Excel yang diberikan, dengan alamat yang telah diformat rapi dan tanggal dikonversi ke bahasa Indonesia. Beberapa tanggal yang tidak valid akan ditampilkan apa adanya (misal "24-20-2025") dan dapat diperbaiki manual jika diperlukan.
